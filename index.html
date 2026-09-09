@@ -1875,6 +1875,39 @@ function boxOfId(id){
   }
   return any?b:null;
 }
+/* 屬性面板上把合體的尺寸改成真實毫米：使用者打的是 mm，這裡換算成倍率。
+   換算的方式跟拖白點縮放完全一樣（轉正的套進 size，轉斜的記進 post），
+   差別只在錨點——拖把手是「對面那一邊不動」，打字進去則是「中心不動」，
+   跟形狀改尺寸的行為一致。中心用差值矩陣算：把舊的中心點套一次
+   M新·M舊⁻¹，跑掉多少就從 pos 補回去。 */
+/* 拖曳中 mesh 身上有預覽用的位移／縮放（幾何體還沒重算），所以量的時候
+   要連 matrixWorld 一起套，面板上的數字才會跟著手一起變。 */
+function worldBoxOfId(id){
+  const b=new THREE.Box3();let any=false;
+  for(const m of meshesOf(id)){b.union(worldBoxOf(m));any=true;}
+  return any?b:null;
+}
+function setGroupDim(n,k,mm,dim){
+  const cur=dim&&dim[k];
+  if(!cur||cur<1e-6){drawInspector();return;}
+  const v=Math.max(.1,mm), f=v/cur;
+  if(Math.abs(f-1)<1e-9){drawInspector();return;}
+  pushUndo();
+  const M0=matrixOf(n), c=worldBoxOfId(n.id).getCenter(new THREE.Vector3());
+  if(isAxisAligned(n.rot)){
+    const j=axisMap(n)[k];
+    n.size[j]=Math.max(.001,n.size[j]*f);
+  }else{
+    n.post=(n.post||[1,1,1]).slice();
+    n.post[k]=Math.max(.001,n.post[k]*f);
+  }
+  const D=new THREE.Matrix4().multiplyMatrices(
+    matrixOf(n),new THREE.Matrix4().copy(M0).invert());
+  const c2=c.clone().applyMatrix4(D);
+  for(let t=0;t<3;t++)
+    n.pos[t]=Math.round((n.pos[t]+c.getComponent(t)-c2.getComponent(t))*1000)/1000;
+  rebuild();
+}
 function selBox(){
   const b=new THREE.Box3();let any=false;
   for(const m of selectedMeshes()){m.geometry.computeBoundingBox();
@@ -2384,7 +2417,13 @@ addEventListener('pointermove',e=>{
         if(F[k]===1)continue;
         if(aligned){
           const j=map[k];               // 倍率要套在自身的第 j 格，不是第 k 格
-          n.size[j]=Math.max(Math.min(.5,SNAP),q(s0.size[j]*F[k]));
+          /* 形狀和匯入的模型，size 量的是毫米，四捨五入到 SNAP 那一格剛剛好。
+             但合體／群組的 size 是「倍率」（基準是 1），同一個 q() 就變成
+             10% 一格——拉成 55mm 放開會跳成 56mm，使用者回報過。
+             所以組合走自己的精度，最小值也不能用 0.5（那是半個倍率）。 */
+          n.size[j]=n.kind==='group'
+            ?Math.max(.001,Math.round(s0.size[j]*F[k]*1e6)/1e6)
+            :Math.max(Math.min(.5,SNAP),q(s0.size[j]*F[k]));
         }else{
           // 轉斜了：把倍率直接記成世界方向的拉伸，拉哪邊就往哪邊變形
           n.post[k]=Math.max(.02,Math.min(50,
@@ -2853,6 +2892,14 @@ function drawInspector(){
   // 九宮格裡的一格：沒有自己的 label，欄名靠最上面那排、組名靠左邊那欄
   const cell=(val,path,i)=>
     `<input type="number" step="1" value="${val}" data-p="${path}" data-i="${i}">`;
+  /* 合體沒有自己的長寬高——它的形狀是裡面的零件算出來的，size 記的是
+     「在算出來的大小上放大幾倍」（基準 1）。但欄位標的是 mm，寫 1.375 在
+     上面沒有人看得懂，也沒辦法「直接打 50 進去」。所以合體那一列改成顯示
+     真實毫米（跟長寬高標註線同一份包圍盒），輸入時再換算回倍率。
+     幾何體一律烘焙在世界座標，所以包圍盒量到的就是真實尺寸。
+     還在重算、還沒有 mesh 的時候拿不到，那就退回顯示倍率。 */
+  const gbox=(n.kind==='group'&&!set)?worldBoxOfId(n.id):null;
+  const gdim=gbox?gbox.getSize(new THREE.Vector3()).toArray():null;
   host.innerHTML=`
     <div class="row" style="margin-bottom:10px">
       <input type="text" id="nm" placeholder="元件名稱（選填）" value="${n.name||''}"
@@ -2872,7 +2919,8 @@ function drawInspector(){
     <div class="g9">
       <span></span><span class="hd">X</span><span class="hd">Y</span><span class="hd">Z</span>
       ${set?'':`<span class="rl">尺寸<small>mm</small></span>
-      ${cell(n.size[0],'size',0)}${cell(n.size[1],'size',1)}${cell(n.size[2],'size',2)}`}
+      ${gdim?gdim.map((v,i)=>cell(Math.round(v*10)/10,'gsize',i)).join('')
+            :`${cell(n.size[0],'size',0)}${cell(n.size[1],'size',1)}${cell(n.size[2],'size',2)}`}`}
       <span class="rl">位置<small>mm</small></span>
       ${cell(n.pos[0],'pos',0)}${cell(n.pos[1],'pos',1)}${cell(n.pos[2],'pos',2)}
       ${set?'':`<span class="rl">旋轉<small>度</small></span>
@@ -2912,7 +2960,9 @@ function drawInspector(){
     <button id="drop" style="width:100%">貼齊工作平面</button>`;
   hookMirror(host);
   host.querySelectorAll('input[type=number]').forEach(inp=>{
-    inp.onchange=()=>{pushUndo();
+    inp.onchange=()=>{
+      if(inp.dataset.p==='gsize'){setGroupDim(n,+inp.dataset.i,parseFloat(inp.value)||0,gdim);return;}
+      pushUndo();
       let v=parseFloat(inp.value)||0;
       if(inp.dataset.p==='size')v=Math.max(.5,v);
       n[inp.dataset.p][+inp.dataset.i]=v;rebuild();};
