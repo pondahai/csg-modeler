@@ -365,7 +365,7 @@
 </div>
 
 <aside id="tree"><h2>物件樹</h2><div id="treeBody"></div><div id="hidBar"><span id="hidTxt"></span><button id="showAll" type="button">全部顯示</button></div><div id="gauge"><div class="row"><span class="lbl">面數</span><span class="track"><span class="fill" id="gFace"></span></span><span class="val" id="gFaceN">0</span></div><div class="row"><span class="lbl">暫存</span><span class="track"><span class="fill" id="gMem"></span></span><span class="val" id="gMemN">0%</span></div><div class="row"><span class="lbl">重算</span><span class="track"><span class="fill" id="gMs"></span></span><span class="val" id="gMsN">0ms</span></div><div class="row"><span class="lbl">存檔</span><span class="sv never" id="gSaveN">從沒存過</span></div><div class="mode" id="gStore"></div><div class="note" id="gNote"></div></div></aside>
-<div id="view"><button class="tgl" id="tglTree" type="button" title="收起／展開物件樹">◀</button><button class="tgl" id="tglInsp" type="button" title="收起／展開屬性">▶</button><div id="busy"><span id="busyTxt">計算中</span><button id="busyStop" type="button">取消</button></div><div id="marquee"></div><button id="hintBtn" type="button" title="操作說明">?</button><div id="nav"><button type="button" data-v="top" title="從上往下看（俯視圖）">上</button><button type="button" data-v="bottom" title="從下往上看（仰視圖）">下</button><button type="button" data-v="front" title="從正前方看">前</button><button type="button" data-v="back" title="從正後方看">後</button><button type="button" data-v="left" title="從正左方看">左</button><button type="button" data-v="right" title="從正右方看">右</button><button type="button" data-v="iso" title="回到斜著看的角度">斜</button><button id="btnOrtho" type="button" title="正交視圖：不管遠近都一樣大，方便比對尺寸和對齊（再點一下換回透視）">正</button></div><div id="hint"><b>動東西</b>拖物件＝平面移動　拖黃錐＝調高度　拖到一半按 Esc＝取消這次動作<br>拖角落白點＝等比縮放（按住 Shift 連高度一起）　拖邊中點＝只拉那一邊　拖頂部藍點＝只改高度<br>按住 Ctrl 拖＝讓它坐到下面那個東西的表面上<br>方向鍵＝推動（一步＝上面的「格線」）　Ctrl＋上下＝調高度　加按 Shift＝一次走十倍<b>選東西</b>點物件＝選取　Shift＋點＝加選　點空白處＝取消選取<br>空白處拖＝框選（框到的全選，被別的東西擋住也算）<b>看東西</b>按住 Alt 移動＝平移　Alt＋Shift 移動＝轉視角（不必按鍵，觸控板也好用）<br>右鍵拖＝轉視角　中鍵拖＝平移　捲動＝遠近<br>右下角上下前後左右＝轉到那一面的正視圖（鏡頭會滑過去）　斜＝回到斜著看的角度<br>右下角「正」＝正交視圖，不管遠近都一樣大，比對尺寸和對齊用（「上」＋「正」＝真正平的俯視圖）<b>快速鍵</b>Ctrl+D＝複製（拖到定位後再按，會照同樣的距離一直排下去）<br>Ctrl+G＝合體（孔洞會挖穿）　Ctrl+Shift+G＝拆開　Delete＝刪除　Ctrl+Z＝上一步（加 Shift＝下一步）<br>H＝實體↔孔洞（只選一個時）　Ctrl+H＝藏起來／叫回來（沒選東西＝全部顯示）</div></div>
+<div id="view"><button class="tgl" id="tglTree" type="button" title="收起／展開物件樹">◀</button><button class="tgl" id="tglInsp" type="button" title="收起／展開屬性">▶</button><div id="busy"><span id="busyTxt">計算中</span><button id="busyStop" type="button">取消</button></div><div id="marquee"></div><button id="hintBtn" type="button" title="操作說明">?</button><div id="nav"><button type="button" data-v="top" title="從上往下看（俯視圖）">上</button><button type="button" data-v="bottom" title="從下往上看（仰視圖）">下</button><button type="button" data-v="front" title="從正前方看">前</button><button type="button" data-v="back" title="從正後方看">後</button><button type="button" data-v="left" title="從正左方看">左</button><button type="button" data-v="right" title="從正右方看">右</button><button type="button" data-v="iso" title="回到斜著看的角度">斜</button><button id="btnOrtho" type="button" title="正交視圖：不管遠近都一樣大，方便比對尺寸和對齊（再點一下換回透視）">正</button></div><div id="hint"><b>動東西</b>拖物件＝平面移動（從前後左右平著看時只會左右移）　拖黃錐＝調高度（從正上方看時會收起來）　拖到一半按 Esc＝取消這次動作<br>拖角落白點＝等比縮放（按住 Shift 連高度一起）　拖邊中點＝只拉那一邊　拖頂部藍點＝只改高度<br>按住 Ctrl 拖＝讓它坐到下面那個東西的表面上<br>方向鍵＝推動（一步＝上面的「格線」）　Ctrl＋上下＝調高度　加按 Shift＝一次走十倍<b>選東西</b>點物件＝選取　Shift＋點＝加選　點空白處＝取消選取<br>空白處拖＝框選（框到的全選，被別的東西擋住也算）<b>看東西</b>按住 Alt 移動＝平移　Alt＋Shift 移動＝轉視角（不必按鍵，觸控板也好用）<br>右鍵拖＝轉視角　中鍵拖＝平移　捲動＝遠近<br>右下角上下前後左右＝轉到那一面的正視圖（鏡頭會滑過去）　斜＝回到斜著看的角度<br>右下角「正」＝正交視圖，不管遠近都一樣大，比對尺寸和對齊用（「上」＋「正」＝真正平的俯視圖）<b>快速鍵</b>Ctrl+D＝複製（拖到定位後再按，會照同樣的距離一直排下去）<br>Ctrl+G＝合體（孔洞會挖穿）　Ctrl+Shift+G＝拆開　Delete＝刪除　Ctrl+Z＝上一步（加 Shift＝下一步）<br>H＝實體↔孔洞（只選一個時）　Ctrl+H＝藏起來／叫回來（沒選東西＝全部顯示）</div></div>
 <div id="dim"></div>
 <div id="dimLblX" class="dimLbl"></div><div id="dimLblY" class="dimLbl"></div><div id="dimLblZ" class="dimLbl"></div>
 <div id="svgDlgBg" class="dlgBg"><div id="svgDlg" class="dlg">
@@ -1438,6 +1438,10 @@ function flyTo(theta,phi,ms=400){
 }
 /* 使用者一動鏡頭就放棄動畫，不然會跟他搶方向盤 */
 function stopFly(){camAnim=null;}
+function finishFly(){
+  if(!camAnim)return;
+  camAnim.t0=-Infinity;stepCam();camera.updateMatrixWorld();
+}
 function stepCam(){
   if(!camAnim)return;
   let k=(performance.now()-camAnim.t0)/camAnim.ms;
@@ -1908,6 +1912,40 @@ function setGroupDim(n,k,mm,dim){
     n.pos[t]=Math.round((n.pos[t]+c.getComponent(t)-c2.getComponent(t))*1000)/1000;
   rebuild();
 }
+/* 合體在「自己的座標系」裡的中心（套 matrixOf 之前）。打角度時要繞著它轉。
+   用這個而不用世界座標的外框中心，是因為外框中心會隨角度跑掉：不對稱的東西
+   轉過去再轉回 0 度會回不到原位；自己座標系裡的點是黏在東西身上的，回得來。
+   幾何體從快取拿（沒被搬過的那一份）；還沒算好就用零件的方框估。 */
+function ownCenter(n){
+  const b=new THREE.Box3(), c=geoCache.get(n.id);
+  if(c){
+    const Mi=new THREE.Matrix4().copy(c.mat).invert(), v=new THREE.Vector3();
+    for(const {geo} of c.parts){
+      const p=geo.getAttribute('position');
+      if(p)for(let i=0;i<p.count;i++)b.expandByPoint(v.fromBufferAttribute(p,i).applyMatrix4(Mi));
+    }
+  }
+  if(b.isEmpty()){
+    const walk=(k,M)=>{
+      const m=M.clone().multiply(matrixOf(k));
+      if(k.kind==='group')k.children.forEach(x=>walk(x,m));
+      else if(k.role!=='hole')b.union(new THREE.Box3().copy(UNIT_BOX).applyMatrix4(m));
+    };
+    n.children.forEach(k=>walk(k,new THREE.Matrix4()));
+  }
+  return b.isEmpty()?new THREE.Vector3():b.getCenter(new THREE.Vector3());
+}
+/* 合體的零件座標是相對世界原點記的，直接改 rot 等於繞著原點甩出去（放在 60mm 遠的
+   東西轉 90 度就跑到另一個方向的 60mm）。所以改完角度把中心跑掉的量從 pos 補回去。 */
+function setGroupRot(n,i,deg){
+  pushUndo();
+  const c=ownCenter(n), a=c.clone().applyMatrix4(matrixOf(n));
+  n.rot[i]=deg;
+  const b=c.applyMatrix4(matrixOf(n));
+  for(let t=0;t<3;t++)
+    n.pos[t]=Math.round((n.pos[t]+a.getComponent(t)-b.getComponent(t))*1000)/1000;
+  rebuild();
+}
 function selBox(){
   const b=new THREE.Box3();let any=false;
   for(const m of selectedMeshes()){m.geometry.computeBoundingBox();
@@ -1917,7 +1955,12 @@ function selBox(){
 function placeHandles(b){
   const c=b.getCenter(new THREE.Vector3());
   const s=Math.max(1.6,sph.r*0.019);
-  yHandle.position.set(c.x,b.max.y+s*3.2,c.z);yHandle.visible=true;
+  /* 從正上方（或正下方）看的時候，高度是朝著你的方向，拖了也看不出來。偏偏兩顆調高度的
+     把手（黃錐、藍點）就疊在物件正中央，想搬東西的人一抓就抓到它們——實際踩過，
+     方塊被拉到 97mm 高，畫面上幾乎沒變。所以離垂直 15 度以內就收起來。 */
+  const top=isTopView(), side=isSideView();
+  const faceX=side&&Math.abs(Math.sin(sph.theta))>.9, faceZ=side&&Math.abs(Math.cos(sph.theta))>.9;
+  yHandle.position.set(c.x,b.max.y+s*3.2,c.z);yHandle.visible=!top;
   yHandle.scale.setScalar(s/2.6);
   /* 群組只給搬移，不給縮放和旋轉：群組只是「綁在一起」，一轉一拉就會踩到
      拆開時 decompose() 拆不出歪斜那個坑（見拆開那一段）。少開這扇門，
@@ -1933,7 +1976,11 @@ function placeHandles(b){
       d.sy? c.x : c.x+d.sx*(b.max.x-b.min.x)/2,
       d.sy? b.max.y : b.min.y,
       d.sy? c.z : c.z+d.sz*(b.max.z-b.min.z)/2);
-    h.scale.setScalar(s);h.visible=true;
+    h.scale.setScalar(s);
+    /* 正對著某一面平平看時，朝著你的那個方向拉不動，那兩顆收起來；角落的也收起來，
+       因為它跟邊上那顆疊在同一個位置、又在前面，一抓就連看不見的深度一起改。
+       留下來的就是「拉哪邊、只變那一邊」。 */
+    h.visible=d.sy?!top:!(faceX||faceZ)||d.axes===(faceX?'z':'x');
   }
   ringBox=b.clone();handBox=ringBox;placeRings(b,c,s);
 }
@@ -2143,6 +2190,29 @@ function hitPlane(y){
   const p=new THREE.Plane(new THREE.Vector3(0,1,0),-y);
   return ray.ray.intersectPlane(p,new THREE.Vector3());
 }
+/* ---- 平著看的時候，拖曳要換一張平面 ----
+   拖物件是拿滑鼠射線去打「水平的平面」。從前後左右平平看過去時，那張平面在畫面上
+   只剩一條線：滑鼠往上抖 10 個像素，打到的點就在幾百毫米外，物件直接飛走；
+   正交視圖更糟，射線跟平面平行，算出來是天文數字，物件整個消失。
+   所以鏡頭（或這條射線）離水平不到 10 度時，改打「面對鏡頭的直立平面」：
+   左右照樣跟著手走，**上下的分量不理它**——拖物件一直都是「平面移動」，不要在這裡
+   偷偷變成改高度，要改高度有黃色錐體。
+   far 是另一道保險：往地平線拖的時候射線會越來越平，超出就停在原地不動。 */
+const SIDE_SIN=Math.sin(10*Math.PI/180), TOP_SIN=Math.sin(75*Math.PI/180);
+function isSideView(){return Math.abs(Math.cos(sph.phi))<SIDE_SIN;}
+function isTopView(){return Math.abs(Math.cos(sph.phi))>TOP_SIN;}
+function dragPlane(at,dist){
+  return {at:at.clone(),y:at.y,far:4*Math.max(dist||0,sph.r),
+          side:isSideView()||Math.abs(ray.ray.direction.y)<SIDE_SIN};
+}
+function hitDrag(d){
+  if(d.side){
+    const n=new THREE.Vector3(Math.sin(sph.theta),0,Math.cos(sph.theta));
+    return ray.ray.intersectPlane(new THREE.Plane(n,-n.dot(d.at)),new THREE.Vector3());
+  }
+  const p=hitPlane(d.y);
+  return p&&p.distanceTo(ray.ray.origin)<=d.far?p:null;
+}
 function hitVertical(at){
   const n=camera.position.clone().sub(at);n.y=0;n.normalize();
   const p=new THREE.Plane(n,-n.dot(at));
@@ -2217,12 +2287,24 @@ function applyMarquee(x,y){
 renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
 renderer.domElement.addEventListener('pointerdown',e=>{
   renderer.domElement.setPointerCapture(e.pointerId);
+  // 面板上打到一半的數字先送出去，後面記下來的起始狀態才會是對的
+  const ae=document.activeElement;
+  if(ae&&ae!==document.body&&ae.blur)ae.blur();
+  if(e.button===0&&!e.altKey)finishFly();   // 鏡頭還在滑就直接到位，免得拖到一半視角變了
   setPtr(e);
   // 中鍵拖＝平移。筆電觸控板常常沒有中鍵，所以 Alt＋左鍵也是平移。
   if(e.button===1||(e.button===0&&e.altKey)){mode='pan';start={x:e.clientX,y:e.clientY};return;}
   if(e.button===2){mode='orbit';start={x:e.clientX,y:e.clientY};return;}
 
-  const hh=ray.intersectObjects([yHandle,...handles,...rings].filter(o=>o.visible));
+  /* 縮放和高度的把手畫在所有東西上面，看得到就抓得到。旋轉圈不一樣，它會被物件擋住，
+     所以只有「露出來的那一段」才算數：前面有東西擋著就當作點到那個東西。
+     以前不管擋著什麼都算，方塊表面約有一成的位置藏著看不見的圈，想搬卻變成轉。 */
+  let hh=ray.intersectObjects([yHandle,...handles].filter(o=>o.visible)), hits=null;
+  if(!hh.length){
+    hits=ray.intersectObjects(meshes.filter(m=>m.visible));      // 看不見的就點不到
+    const rh=ray.intersectObjects(rings.filter(o=>o.visible));
+    if(rh.length&&(!hits.length||rh[0].distance<hits[0].distance))hh=rh;
+  }
   if(hh.length){
     dragEdited=false;
     startState=selected.map(id=>dragCopy(findNode(id)));
@@ -2252,11 +2334,11 @@ renderer.domElement.addEventListener('pointerdown',e=>{
       Lx:Math.max(.001,b.max.x-b.min.x),
       Lz:Math.max(.001,b.max.z-b.min.z),
       Ly:Math.max(.001,b.max.y-b.min.y),
-      hp:obj.position.clone()
+      hp:obj.position.clone(),
+      pl:dragPlane(obj.position.clone().setY(b.min.y),hh[0].distance)
     };
     mode='scaleH';return;
   }
-  const hits=ray.intersectObjects(meshes.filter(m=>m.visible));  // 看不見的就點不到
   if(hits.length){
     const id=hits[0].object.userData.id;
     if(e.shiftKey){ selected.includes(id)?selected=selected.filter(s=>s!==id):selected.push(id); }
@@ -2264,7 +2346,9 @@ renderer.domElement.addEventListener('pointerdown',e=>{
     drawTree();drawInspector();updateHandles();
     dragEdited=false;
     startState=selected.map(sid=>dragCopy(findNode(sid)));
-    mode='move';start={p:hitPlane(hits[0].point.y),y:hits[0].point.y};
+    const pl=dragPlane(hits[0].point,hits[0].distance),p=hitDrag(pl);
+    if(!p)return;
+    mode='move';start={p,pl};
     start.box=selWorldBox();     // 吸附要用：整包東西現在的外框
     return;
   }
@@ -2331,7 +2415,7 @@ addEventListener('pointermove',e=>{
     start={x:e.clientX,y:e.clientY};return;
   }
   if(mode==='move'){
-    const p=hitPlane(start.y);if(!p)return;
+    const p=hitDrag(start.pl);if(!p)return;
     const dx=Math.round((p.x-start.p.x)/SNAP)*SNAP, dz=Math.round((p.z-start.p.z)/SNAP)*SNAP;
     if(!dragEdited&&!dx&&!dz)return;      // 手震一兩格，不算動過
     beginEdit();
@@ -2367,15 +2451,22 @@ addEventListener('pointermove',e=>{
     const Ci=new THREE.Matrix4().makeTranslation(-start.c.x,-start.c.y,-start.c.z);
     const R=new THREE.Matrix4().makeRotationFromQuaternion(q);
     const W=new THREE.Matrix4().multiplyMatrices(C,new THREE.Matrix4().multiplyMatrices(R,Ci));
+    /* 位置直接繞中心轉，角度疊上這一次轉的量，size 完全不碰（旋轉不會改變尺寸，
+       而且合體的 size 是倍率，跟著四捨五入到小數三位會讓大東西差一點點）。
+       鏡像記在 post 的負號裡，矩陣順序是「先轉、再翻」，所以翻過的東西照原角度疊上去，
+       翻完看起來就是反方向——拖的時候往右 30 度，放開變成往左 30 度。
+       要先把這一次的轉法也翻過去（軸換成 det·F·軸），兩次翻轉抵銷，結果才跟預覽一致。 */
     selected.forEach((id,i)=>{
-      const n=findNode(id);
-      const M=new THREE.Matrix4().multiplyMatrices(W,matrixOf(startState[i],false));
-      const t=new THREE.Vector3(),qq=new THREE.Quaternion(),s=new THREE.Vector3();
-      M.decompose(t,qq,s);
+      const n=findNode(id),s0=startState[i];
+      const f=(s0.post||[1,1,1]).map(v=>v<0?-1:1),det=f[0]*f[1]*f[2];
+      const ax=new THREE.Vector3(start.nrm.x*f[0]*det,start.nrm.y*f[1]*det,start.nrm.z*f[2]*det);
+      const qq=new THREE.Quaternion().setFromAxisAngle(ax,THREE.MathUtils.degToRad(deg))
+        .multiply(new THREE.Quaternion().setFromEuler(
+          new THREE.Euler(...s0.rot.map(v=>THREE.MathUtils.degToRad(v)),'XYZ')));
+      const t=new THREE.Vector3(...s0.pos).applyMatrix4(W);
       const eu=new THREE.Euler().setFromQuaternion(qq,'XYZ');
       n.pos=[t.x,t.y,t.z].map(v=>Math.round(v*100)/100);
       n.rot=[eu.x,eu.y,eu.z].map(v=>Math.round(THREE.MathUtils.radToDeg(v)*100)/100);
-      n.size=[s.x,s.y,s.z].map(v=>Math.round(v*1000)/1000);
     });
     for(const m of selectedMeshes()){
       m.quaternion.copy(q);
@@ -2394,7 +2485,7 @@ addEventListener('pointermove',e=>{
       const L=Math.max(SNAP,Math.round((p.y-start.ay)/SNAP)*SNAP);
       fy=cl(L/start.Ly);
     }else{
-      const p=hitPlane(start.box.min.y);if(!p)return;
+      const p=hitDrag(start.pl);if(!p)return;
       if(A==='x'||A==='xz'){
         const L=Math.max(SNAP,Math.round(Math.abs(p.x-start.ax)/SNAP)*SNAP);
         fx=cl(L/start.Lx);
@@ -2403,7 +2494,11 @@ addEventListener('pointermove',e=>{
         const L=Math.max(SNAP,Math.round(Math.abs(p.z-start.az)/SNAP)*SNAP);
         fz=cl(L/start.Lz);
       }
-      if(A==='xz'){ const f=Math.max(fx,fz); fx=fz=f; if(e.shiftKey)fy=f; }
+      if(A==='xz'){
+        // 平著看時只有一個方向拉得動，另一個永遠是 1；取最大值的話就縮不小了
+        const f=!start.pl.side?Math.max(fx,fz):Math.abs(fx-1)>Math.abs(fz-1)?fx:fz;
+        fx=fz=f; if(e.shiftKey)fy=f;
+      }
     }
     const anchor=[start.ax,start.ay,start.az],F=[fx,fy,fz];
     if(!dragEdited&&fx===1&&fy===1&&fz===1)return;
@@ -2754,7 +2849,9 @@ function alignDelta(axis,where){
 function mirrorPivot(){
   if(selected.length===1){
     const n=findNode(selected[0]);
-    if(n)return new THREE.Vector3(...n.pos);
+    /* 合體／群組的 pos 是「整包被搬了多少」，不是它在哪裡（剛合體時永遠是 0,0,0），
+       拿它當中心會繞著世界原點翻，東西整個跳到另一邊。所以走下面的外框中心。 */
+    if(n&&n.kind!=='group')return new THREE.Vector3(...n.pos);
   }
   const b=selBox();
   return b?b.getCenter(new THREE.Vector3()):null;
@@ -2853,9 +2950,49 @@ function hookMirror(host){
     b.onpointerleave=ghostClear;
   });
 }
+/* ---- 屬性面板重畫時，游標要留在原來那一格 ----
+   面板每次重算完都整塊重畫，輸入框是全新的，焦點就掉了。實際後果：在尺寸欄打完
+   按 Tab（或 Enter），再按退格想改數字，按鍵落到整個網頁身上——物件被刪掉。
+   所以重畫前記住是哪一格，畫完把焦點放回去並選取內容，直接打字就是取代。
+   打到一半還沒送出的字（_draft）也一起搬過去，不要被重畫洗掉。
+   只在「還是同一個物件」時才搬，換了物件就照瀏覽器原本的規矩送出去。 */
+let inspFor=null;
+function fieldKey(el){return el.id||((el.dataset.p||'')+(el.dataset.i||''));}
+function takeField(host){
+  const el=document.activeElement;
+  if(!el||el.tagName!=='INPUT'||!host.contains(el)||!/^(number|text)$/.test(el.type))return null;
+  if(selected.length!==1||selected[0]!==inspFor)return null;
+  const k={key:fieldKey(el),draft:el._draft?el.value:null};
+  el._draft=false;el.onchange=null;      // 拿掉舊格子時瀏覽器會補送一次 change，不要算兩次
+  return k;
+}
+function putField(host,k){
+  if(!k)return;
+  const el=[...host.querySelectorAll('input')].find(x=>fieldKey(x)===k.key);
+  if(!el)return;
+  el.focus({preventScroll:true});
+  if(k.draft==null)el.select();
+  else{el.value=k.draft;el._draft=true;}
+}
+function watchFields(host){
+  host.querySelectorAll('input[type=number],input[type=text]').forEach(el=>{
+    el.addEventListener('input',()=>{el._draft=true;});
+    el.addEventListener('change',()=>{el._draft=false;});
+    // 搬過來的半成品不是使用者在「這一格」打的，瀏覽器不會替它送 change，要自己補
+    const flush=()=>{
+      if(!el._draft)return;
+      el._draft=false;
+      if(el.value!==el.defaultValue&&el.onchange)el.onchange();
+    };
+    el.addEventListener('blur',flush);
+    if(el.type==='number')el.addEventListener('keyup',e=>{if(e.key==='Enter')flush();});
+  });
+}
 function drawInspector(){
   ghostClear();
   const host=document.getElementById('inspBody');
+  const field=takeField(host);
+  inspFor=selected.length===1?selected[0]:null;
   if(selected.length!==1){
     if(selected.length>1){
       const btn=(ax,w,t)=>`<button data-ax="${ax}" data-w="${w}">${t}</button>`;
@@ -2962,6 +3099,7 @@ function drawInspector(){
   host.querySelectorAll('input[type=number]').forEach(inp=>{
     inp.onchange=()=>{
       if(inp.dataset.p==='gsize'){setGroupDim(n,+inp.dataset.i,parseFloat(inp.value)||0,gdim);return;}
+      if(inp.dataset.p==='rot'&&n.kind==='group'){setGroupRot(n,+inp.dataset.i,parseFloat(inp.value)||0);return;}
       pushUndo();
       let v=parseFloat(inp.value)||0;
       if(inp.dataset.p==='size')v=Math.max(.5,v);
@@ -3027,6 +3165,7 @@ function drawInspector(){
     if(b)n.pos[1]-=b.min.y;
     rebuild();
   };
+  watchFields(host);putField(host,field);
 }
 
 /* ============================================================
@@ -3171,8 +3310,20 @@ document.getElementById('btnFit').onclick=()=>{
   else{b.getCenter(target);sph.r=Math.max(30,b.getSize(new THREE.Vector3()).length()*1.9);}
   updateCam();
 };
+/* 小視窗（文字、匯入 SVG）開著的時候，鍵盤是給視窗用的，場上的東西一律不動。
+   以前只擋 INPUT，漏掉文字視窗的多行輸入框：在裡面按退格會把背後選到的物件
+   刪掉（編輯文字時刪掉的正是正在改的那一塊），打 h 會把它變成孔洞。 */
+function dlgOpen(){return !!document.querySelector('.dlgBg.on');}
 addEventListener('keydown',e=>{
-  if(e.target.tagName==='INPUT')return;
+  if(dlgOpen())return;
+  const t=e.target;
+  if(t.tagName==='INPUT'||t.tagName==='TEXTAREA'){
+    /* 屬性面板的欄位改完之後焦點會留著（見 takeField），所以 Ctrl+Z／D／G 要放行，
+       不然「打 50、按 Enter、按 Ctrl+Z」會沒反應。還有打到一半的字就不放行，
+       那時候 Ctrl+Z 是要退掉剛打的字。 */
+    const idle=(e.ctrlKey||e.metaKey)&&!t._draft&&document.getElementById('inspBody').contains(t);
+    if(!idle)return;
+  }
   const k=e.key.toLowerCase();
   if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();e.shiftKey?redo():undo();}
   if((e.ctrlKey||e.metaKey)&&k==='d'){e.preventDefault();duplicateSel();}
@@ -3227,7 +3378,7 @@ addEventListener('keydown',e=>{
     if(t==='INPUT'||t==='SELECT'||t==='TEXTAREA')return;
     const k=e.key.toLowerCase();
     if(!DIR[k])return;
-    if(mode)return;                                 // 滑鼠正在拖，別插隊
+    if(mode||dlgOpen())return;                      // 滑鼠正在拖、或小視窗開著，別插隊
     if(!selected.length)return;
     const up=k==='arrowup',down=k==='arrowdown';
     let ax,sg;
