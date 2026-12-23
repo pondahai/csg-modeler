@@ -299,6 +299,12 @@
   .dlgWait span{color:var(--dim);font-size:11px;}
   .dlgBg.wait .dlg{display:none;}
   .dlgBg.wait .dlgWait{display:block;}
+  /* 匯出前確認：選項一排一個，字才放得下、也才不會按錯 */
+  #expDlg{width:360px;}
+  #expDlg p{margin:10px 0 0;font-size:12.5px;line-height:1.6;}
+  #expHole{border-left:3px solid var(--hole);padding-left:10px;}
+  #expDlg .opts{display:flex;flex-direction:column;gap:8px;margin-top:16px;}
+  #expDlg .opts button{padding:8px 0;}
   /* 文字視窗自己的東西 */
   #txtDlg{width:360px;}
   #txtIn{
@@ -424,6 +430,16 @@
 </div>
 <div id="txtWait" class="dlgWait">正在把文字變成立體…<br><span>字多或選「細」的時候要等幾秒</span></div>
 </div>
+<div id="expDlgBg" class="dlgBg"><div id="expDlg" class="dlg">
+  <h3>匯出前確認一下</h3>
+  <p id="expHole"></p>
+  <p id="expPart"></p>
+  <div class="opts">
+    <button id="expAll"></button>
+    <button id="expSel"></button>
+    <button id="expCancel"></button>
+  </div>
+</div></div>
 <aside id="insp"><h2>基本元件</h2><div id="palette"></div><div class="grp"><h2>屬性</h2></div><div id="inspBody"></div></aside>
 
 <script>
@@ -983,6 +999,24 @@ function nodeRects(n,M,out){
   const b=new THREE.Box3().copy(UNIT_BOX).applyMatrix4(m);
   out.push([b.min.x,b.min.z,b.max.x,b.max.z]);
   return out;
+}
+/* 節點底下每一塊「看得到的東西」的方框。合體裡的孔洞已經挖掉了，看不到、
+   不佔位子，所以跳過；群組裡的孔洞還看得到，要不要算由 seen 決定。
+   跟 nodeRects 一樣讀樹不讀 mesh：重算是分段跑的，剛放進來的東西還沒有 mesh。 */
+function partBoxes(n,M,out,seen){
+  const m=M.clone().multiply(matrixOf(n));
+  if(n.kind==='group'){
+    for(const k of n.children)
+      if(k.role!=='hole'||(seen&&isSet(n)))partBoxes(k,m,out,seen);
+    return out;
+  }
+  out.push(new THREE.Box3().copy(UNIT_BOX).applyMatrix4(m));
+  return out;
+}
+function boxOfNodes(list){
+  const b=new THREE.Box3(), I=new THREE.Matrix4();
+  for(const n of list)for(const q of partBoxes(n,I,[],true))b.union(q);
+  return b;
 }
 function freeSpot(size){
   const gap=4,w=size[0]+gap,d=size[2]+gap,step=Math.max(w,d);
@@ -1583,6 +1617,19 @@ function soon(f){
   if(chan){pendingStep=f;chan.port2.postMessage(0);}
   else setTimeout(f,0);
 }
+/* 刪掉的東西要馬上從畫面上消失，不能等重算完——大模型一算好幾秒，那段時間
+   它還站在那裡，點下去卻已經不在樹上了，會出錯並讓後面的暫存整段沒跑到。 */
+function unstage(ids){
+  for(let i=meshes.length-1;i>=0;i--){
+    const m=meshes[i];
+    if(!ids.includes(m.userData.id))continue;
+    objLayer.remove(m);m.geometry.dispose();disposeMat(m.material);
+    meshes.splice(i,1);
+  }
+}
+/* 場上這一塊還算數嗎？計算途中畫面停在上一版，剛被合體、拆開、復原掉的東西
+   還看得到，但已經不是最上層的物件了。這種不給點，等新的算好換上來。 */
+function onTree(m){return roots.some(n=>n.id===m.userData.id);}
 function dropJob(j){
   j.cancelled=true;
   if(j.built)for(const b of j.built)b.geo.dispose();
@@ -1811,7 +1858,8 @@ function* rebuildG(my){
     for(const {n,geo,src} of built)addMesh(n,geo,src);
   }
   previewClear();
-  drawTree();drawInspector();updateHandles();autosave();
+  autosave();                    // 排第一個：畫面那幾步萬一出錯，也不能害暫存沒存到
+  drawTree();drawInspector();updateHandles();
   let tris=0;
   for(const m of meshes){
     const pa=m.geometry.getAttribute('position');
@@ -1826,10 +1874,13 @@ function showBusy(sec,stage){
 }
 /* 分段執行器：重算和匯出共用。makeIt 收到 my（可以寫 my.stage 更新提示文字），
    回傳一個 generator；每跑 SLICE 毫秒就把主執行緒還給瀏覽器。
-   同時間只跑一件事，新的會把舊的取消掉。 */
-function startJob(makeIt,label,onDone){
+   同時間只跑一件事，新的會把舊的取消掉。
+   redraw＝這件事就是重算畫面。匯出打斷了重算的話記一筆 owed，匯出完（或取消）
+   要把重算補回來，不然畫面會一直停在上一版。 */
+function startJob(makeIt,label,onDone,redraw){
+  const owed=!redraw&&!!job&&(job.redraw||job.owed);
   if(job)dropJob(job);
-  const my={cancelled:false,built:null,stage:label||'計算中'};
+  const my={cancelled:false,built:null,stage:label||'計算中',redraw:!!redraw,owed};
   job=my;
   const t0=performance.now();
   const busy=document.getElementById('busy');
@@ -1842,11 +1893,14 @@ function startJob(makeIt,label,onDone){
     try{
       do{ r=it.next(); }while(!r.done && performance.now()-ts<SLICE);
     }catch(e){
-      console.warn(e);dropJob(my);job=null;busy.style.display='none';return;
+      console.warn(e);dropJob(my);job=null;busy.style.display='none';
+      if(owed)rebuild();
+      return;
     }
     if(r.done){
       job=null;busy.style.display='none';
       onDone(r.value,performance.now()-t0);
+      if(owed&&!job)rebuild();
       return;
     }
     showBusy((performance.now()-t0)/1000,my.stage);
@@ -1856,11 +1910,20 @@ function startJob(makeIt,label,onDone){
 }
 function rebuild(){
   ghostClear();previewClear();
-  startJob(my=>rebuildG(my),'計算中',(tris,ms)=>updateGauge(tris,ms));
+  /* 清單和選取先跟上現在的樹，不要等算完：算很久的時候使用者會照著清單去點。
+     把手只在「選到的東西場上還沒有」時才收，平常不要動它——拖曳放手後
+     畫面上還掛著預覽位移，這時重擺把手會先跳回原位。 */
+  selected=selected.filter(id=>roots.some(n=>n.id===id));
+  drawTree();
+  if(!selected.length)drawInspector();
+  if(!selected.length||selected.some(id=>!meshesOf(id).length))updateHandles();
+  startJob(my=>rebuildG(my),'計算中',(tris,ms)=>updateGauge(tris,ms),true);
 }
 function cancelJob(){
   if(!job)return;
+  const owed=job.owed;
   dropJob(job);job=null;
+  if(owed){rebuild();return;}      // 取消的是匯出，被它打斷的重算還是要補完
   document.getElementById('busy').style.display='none';
   const note=document.getElementById('gNote');
   note.textContent='已取消，畫面還是上一次的結果';
@@ -2260,7 +2323,7 @@ function applyMarquee(x,y){
   const hit=[];
   if(a.x1-a.x0>=3||a.y1-a.y0>=3){
     for(const m of meshes){
-      if(!m.visible)continue;            // 藏起來的框選也框不到
+      if(!m.visible||!onTree(m))continue;  // 藏起來的、已經不在的，框選也框不到
       const b=screenRectOf(m);
       if(!b)continue;
       if(b.x0<=a.x1&&b.x1>=a.x0&&b.y0<=a.y1&&b.y1>=a.y0&&
@@ -2340,6 +2403,7 @@ renderer.domElement.addEventListener('pointerdown',e=>{
     mode='scaleH';return;
   }
   if(hits.length){
+    if(!onTree(hits[0].object))return;     // 還沒換上新的那一版，先不給碰
     const id=hits[0].object.userData.id;
     if(e.shiftKey){ selected.includes(id)?selected=selected.filter(s=>s!==id):selected.push(id); }
     else if(!selected.includes(id)){ selected=[id]; }
@@ -2990,6 +3054,7 @@ function watchFields(host){
 }
 function drawInspector(){
   ghostClear();
+  if(selected.length===1&&!findNode(selected[0]))selected=[];   // 已經不在的東西就當作沒選
   const host=document.getElementById('inspBody');
   const field=takeField(host);
   inspFor=selected.length===1?selected[0]:null;
@@ -3034,7 +3099,8 @@ function drawInspector(){
      上面沒有人看得懂，也沒辦法「直接打 50 進去」。所以合體那一列改成顯示
      真實毫米（跟長寬高標註線同一份包圍盒），輸入時再換算回倍率。
      幾何體一律烘焙在世界座標，所以包圍盒量到的就是真實尺寸。
-     還在重算、還沒有 mesh 的時候拿不到，那就退回顯示倍率。 */
+     還在重算、還沒有 mesh 的時候量不到，那一列就先不出現——顯示倍率的話，
+     有人打 50 進去會變成放大五十倍。 */
   const gbox=(n.kind==='group'&&!set)?worldBoxOfId(n.id):null;
   const gdim=gbox?gbox.getSize(new THREE.Vector3()).toArray():null;
   host.innerHTML=`
@@ -3055,7 +3121,7 @@ function drawInspector(){
     </div>`}
     <div class="g9">
       <span></span><span class="hd">X</span><span class="hd">Y</span><span class="hd">Z</span>
-      ${set?'':`<span class="rl">尺寸<small>mm</small></span>
+      ${set||(n.kind==='group'&&!gdim)?'':`<span class="rl">尺寸<small>mm</small></span>
       ${gdim?gdim.map((v,i)=>cell(Math.round(v*10)/10,'gsize',i)).join('')
             :`${cell(n.size[0],'size',0)}${cell(n.size[1],'size',1)}${cell(n.size[2],'size',2)}`}`}
       <span class="rl">位置<small>mm</small></span>
@@ -3298,6 +3364,7 @@ function duplicateSel(){
 document.getElementById('btnDup').onclick=duplicateSel;
 document.getElementById('btnDel').onclick=()=>{
   if(!selected.length)return;pushUndo();
+  ghostClear();unstage(selected);
   roots=roots.filter(n=>!selected.includes(n.id));selected=[];rebuild();
 };
 document.getElementById('btnUndo').onclick=undo;
@@ -3803,18 +3870,13 @@ document.getElementById('filePlace').onchange=e=>{
                pos:[0,0,0],rot:[0,0,0],size:[1,1,1],
                name:f.name.replace(/\.(json|csg)$/i,''),
                children:kids};
+      /* 放到目前所有東西的右邊，避免疊在一起。範圍從「樹」算，不要從畫面上的
+         mesh 量：重算是分段跑的，這時候新的東西還沒有 mesh，量不到，
+         以前就是這樣才一直疊在原地。 */
+      const b=boxOfNodes([g]), old=boxOfNodes(roots);
+      if(!b.isEmpty()&&!old.isEmpty()&&old.max.x>b.min.x)
+        g.pos[0]=Math.round(old.max.x-b.min.x+10);
       roots.push(g);selected=[g.id];rebuild();
-      // 放到目前所有東西的旁邊，避免疊在一起
-      const b=selBox();
-      if(b){
-        let far=0;
-        for(const m of meshes){
-          if(m.userData.id===g.id)continue;
-          m.geometry.computeBoundingBox();
-          far=Math.max(far,m.geometry.boundingBox.max.x);
-        }
-        if(far>b.min.x){g.pos[0]=Math.round(far-b.min.x+10);rebuild();}
-      }
     }catch(err){alert('這個檔案讀不進來：'+err.message);}
   };
   r.readAsText(f);
@@ -4755,22 +4817,87 @@ function* repairG(geo){
 
    匯出範圍＝有選東西就只匯出選的（可多選），沒選就是全部。
    最上層的孔洞不是實體，不會被匯出。
+   這兩件事都很容易讓人做白工（印出來沒有洞、少了一半的零件），所以遇到時
+   先開小視窗講清楚再匯出，見 askExport()。只提醒，不替使用者合體。
 
    幾何體走 geoForRootG，跟畫面同一條路，所以沒被動過的直接沿用快取，
    匯出幾乎不用重算。整個流程跟重算共用 startJob 分段跑，畫面不會凍住、
    可以取消；寫檔的迴圈每 WRITE_CHUNK 個面也要 yield 一次，
    不然幾十萬面光是寫檔就會卡住。 */
 const WRITE_CHUNK=40000;
-function exportRoots(){
-  const sel=roots.filter(n=>selected.includes(n.id));
-  return (sel.length?sel:roots).filter(n=>n.role==='solid');
+const NO_SOLID='沒有可以匯出的實體。\n（孔洞不會被匯出，要先跟實體「合體」。）';
+/* 「擺在實體上、但還沒合體」的孔洞：畫面上看起來要挖下去了，匯出卻不會有洞。
+   只挑跟實體的方框有重疊的，擺在旁邊沒碰到東西的孔洞本來就挖不到，不必吵人。
+   群組裡的孔洞也算——群組不做加減，單獨擺著一樣挖不到。 */
+function idleHoles(solids){
+  const I=new THREE.Matrix4(), S=[], out=[];
+  for(const n of solids)partBoxes(n,I,S,false);
+  const walk=(n,M)=>{
+    if(n.role==='hole'){
+      const hit=partBoxes(n,M,[],false).some(a=>S.some(b=>
+        ['x','y','z'].every(k=>Math.min(a.max[k],b.max[k])-Math.max(a.min[k],b.min[k])>1e-3)));
+      if(hit)out.push(n);
+    }else if(isSet(n)){
+      const m=M.clone().multiply(matrixOf(n));
+      n.children.forEach(k=>walk(k,m));
+    }
+  };
+  roots.forEach(n=>walk(n,I));
+  return out;
 }
-function exportScopeLabel(){
-  const sel=roots.filter(n=>selected.includes(n.id));
-  return sel.length?`選取的 ${sel.length} 個`:'全部';
+/* 決定這次要匯出哪些東西。沒有疑慮就直接回傳，不多一個步驟；有疑慮才問：
+   一、有孔洞還沒合體；二、只選了一部分（剛加完元件會自動選著它，很容易中）。
+   回傳 {list,label}，取消就回傳 null。 */
+function askExport(){
+  const all=roots.filter(n=>n.role==='solid');
+  if(!all.length){
+    alert(NO_SOLID);
+    return Promise.resolve(null);
+  }
+  const sel=all.filter(n=>selected.includes(n.id));
+  const part=roots.some(n=>selected.includes(n.id))&&sel.length<all.length;
+  const holes=idleHoles(all);
+  const whole={list:all,label:'全部'}, some={list:sel,label:`選取的 ${sel.length} 個`};
+  if(!part&&!holes.length)return Promise.resolve(whole);
+  const names=(list,max)=>list.slice(0,max).map(n=>`${nodeLabel(n)} #${n.id}`).join('、')+
+    (list.length>max?` 等 ${list.length} 個`:'');
+  const el=id=>document.getElementById(id);
+  const show=(id,txt)=>{el(id).textContent=txt||'';el(id).style.display=txt?'':'none';};
+  show('expHole',holes.length?`有 ${holes.length} 個孔洞還沒「合體」（${names(holes,3)}），`+
+    `匯出的檔案裡不會有${holes.length>1?'這些':'這個'}洞，做出來是實心的。`+
+    '要挖洞的話先取消，'+
+    // 群組裡的零件選不到，光按「合體」沒有用
+    (holes.some(n=>!roots.includes(n))?'把群組「拆開」，再':'')+
+    '把孔洞和實體一起選起來按「合體」，然後再匯出一次。':'');
+  show('expPart',!part?'':sel.length
+    ?`你現在只選了其中 ${sel.length} 個（${names(sel,3)}），場上一共有 ${all.length} 個實體。要匯出哪些？`
+    :`你現在選到的是孔洞，孔洞自己不會被匯出。場上一共有 ${all.length} 個實體。`);
+  show('expAll',part?`全部匯出（${all.length} 個）`:'照樣匯出（沒有洞）');
+  show('expSel',part&&sel.length?`只匯出選取的（${sel.length} 個）`:'');
+  show('expCancel',holes.length?'取消，我先去合體':'取消');
+  return new Promise(res=>{
+    const bg=el('expDlgBg');
+    const done=v=>{
+      bg.classList.remove('on');bg.onclick=null;removeEventListener('keydown',key);
+      if(document.activeElement)document.activeElement.blur();
+      res(v);
+    };
+    const key=e=>{if(e.key==='Escape')done(null);};
+    el('expAll').onclick=()=>done(whole);
+    el('expSel').onclick=()=>done(some);
+    el('expCancel').onclick=()=>done(null);
+    bg.onclick=e=>{if(e.target===bg)done(null);};
+    addEventListener('keydown',key);
+    bg.classList.add('on');
+    el(holes.length?'expCancel':'expAll').focus();   // 直接按 Enter 就是比較保險的那個
+  });
 }
-function* exportGeosG(my,label){
-  const list=exportRoots();
+/* 三種匯出共用的開頭：先問清楚範圍，再開始算。 */
+async function runExport(kind,makeIt,onDone){
+  const r=await askExport();
+  if(r)startJob(my=>makeIt(my,r.list),`匯出 ${kind}（${r.label}）`,onDone);
+}
+function* exportGeosG(my,label,list){
   const out=[];
   for(let i=0;i<list.length;i++){
     my.stage=`${label}：${i+1}/${list.length}`;
@@ -4789,8 +4916,8 @@ function* exportGeosG(my,label){
 /* ---- 匯出 STL（二進位） ----
    多個獨立物件就直接把三角形接在一起寫進同一個檔案，不做布林聯集。
    切片軟體本來就會自己處理重疊的殼，這裡不替使用者決定要不要合併。 */
-function* stlG(my){
-  const parts=yield* exportGeosG(my,'匯出 STL');
+function* stlG(my,list){
+  const parts=yield* exportGeosG(my,'匯出 STL',list);
   if(!parts.length)return null;
   my.stage='匯出 STL：寫檔';
   let tri=0;
@@ -4815,16 +4942,14 @@ function* stlG(my){
   }
   return new Blob([buf],{type:'application/octet-stream'});
 }
-document.getElementById('btnStl').onclick=()=>{
-  startJob(my=>stlG(my),`匯出 STL（${exportScopeLabel()}）`,blob=>{
-    if(!blob){alert('沒有可以匯出的實體。\n（最上層的孔洞不會被匯出，要先跟實體組合起來。）');return;}
-    download('model.stl',blob);
-  });
-};
+document.getElementById('btnStl').onclick=()=>runExport('STL',stlG,blob=>{
+  if(!blob){alert(NO_SOLID);return;}
+  download('model.stl',blob);
+});
 
 /* ---- 匯出 OBJ：保留物件分組，跨軟體用 ---- */
-function* objG(my){
-  const parts=yield* exportGeosG(my,'匯出 OBJ');
+function* objG(my,list){
+  const parts=yield* exportGeosG(my,'匯出 OBJ',list);
   if(!parts.length)return null;
   my.stage='匯出 OBJ：寫檔';
   const lines=['# 加減法建模器匯出','# 單位：mm'];
@@ -4851,12 +4976,10 @@ function* objG(my){
   yield;
   return new Blob([lines.join('\n')+'\n'],{type:'text/plain'});
 }
-document.getElementById('btnObj').onclick=()=>{
-  startJob(my=>objG(my),`匯出 OBJ（${exportScopeLabel()}）`,blob=>{
-    if(!blob){alert('沒有可以匯出的實體。\n（最上層的孔洞不會被匯出，要先跟實體組合起來。）');return;}
-    download('model.obj',blob);
-  });
-};
+document.getElementById('btnObj').onclick=()=>runExport('OBJ',objG,blob=>{
+  if(!blob){alert(NO_SOLID);return;}
+  download('model.obj',blob);
+});
 
 /* ---- 匯出 SVG（雷射切割）----
    跟 Tinkercad 一致：取「模型與工作平面相交」的那一層剖面，不是從上往下
@@ -4979,8 +5102,8 @@ function simplifyRing(pts){
   return keep.length>=3?keep:r;
 }
 
-function* svgG(my){
-  const parts=yield* exportGeosG(my,'匯出 SVG');
+function* svgG(my,list){
+  const parts=yield* exportGeosG(my,'匯出 SVG',list);
   if(!parts.length)return {why:'empty'};
   my.stage='匯出 SVG：切剖面';
   const segs=yield* sliceSegsG(my,parts);
@@ -5019,22 +5142,17 @@ function* svgG(my){
   return {blob:new Blob([out.join('\n')+'\n'],{type:'image/svg+xml'}), loops:loops.length};
 }
 
-document.getElementById('btnSvg').onclick=()=>{
-  startJob(my=>svgG(my),`匯出 SVG（${exportScopeLabel()}）`,r=>{
-    if(!r||r.why==='empty'){
-      alert('沒有可以匯出的實體。\n（最上層的孔洞不會被匯出，要先跟實體組合起來。）');
-      return;
-    }
-    if(r.why==='nocross'){
-      alert('沒有東西跟工作平面相交，所以切不出圖形。\n\n'+
-            'SVG 匯出的是「模型被工作平面切過的那一層」，跟 Tinkercad 一樣。\n'+
-            '請把模型往下移，讓要切的那一層穿過地面的格子，再匯出一次。\n'+
-            '（想拿到不同高度的輪廓，就把模型移到不同高度各匯出一次。）');
-      return;
-    }
-    download('model.svg',r.blob);
-  });
-};
+document.getElementById('btnSvg').onclick=()=>runExport('SVG',svgG,r=>{
+  if(!r||r.why==='empty'){alert(NO_SOLID);return;}
+  if(r.why==='nocross'){
+    alert('沒有東西跟工作平面相交，所以切不出圖形。\n\n'+
+          'SVG 匯出的是「模型被工作平面切過的那一層」，跟 Tinkercad 一樣。\n'+
+          '請把模型往下移，讓要切的那一層穿過地面的格子，再匯出一次。\n'+
+          '（想拿到不同高度的輪廓，就把模型移到不同高度各匯出一次。）');
+    return;
+  }
+  download('model.svg',r.blob);
+});
 
 /* ---- 元件選單：真的用 3D 畫出來 ----
    使用者是學生，「楔形」「六角柱」光看名字不一定馬上懂，畫成立體的一看就知道。
