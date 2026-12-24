@@ -300,11 +300,16 @@
   .dlgBg.wait .dlg{display:none;}
   .dlgBg.wait .dlgWait{display:block;}
   /* 匯出前確認：選項一排一個，字才放得下、也才不會按錯 */
-  #expDlg{width:360px;}
-  #expDlg p{margin:10px 0 0;font-size:12.5px;line-height:1.6;}
+  #expDlg,#newDlg{width:360px;}
+  #saveName{
+    width:100%;box-sizing:border-box;font:inherit;font-size:13px;
+    color:var(--text);background:var(--ink);border:1px solid var(--line);
+    border-radius:4px;padding:6px;
+  }
+  #expDlg p,#newDlg p{margin:10px 0 0;font-size:12.5px;line-height:1.6;}
   #expHole{border-left:3px solid var(--hole);padding-left:10px;}
-  #expDlg .opts{display:flex;flex-direction:column;gap:8px;margin-top:16px;}
-  #expDlg .opts button{padding:8px 0;}
+  #expDlg .opts,#newDlg .opts{display:flex;flex-direction:column;gap:8px;margin-top:16px;}
+  #expDlg .opts button,#newDlg .opts button{padding:8px 0;}
   /* 文字視窗自己的東西 */
   #txtDlg{width:360px;}
   #txtIn{
@@ -352,7 +357,8 @@
     <button id="btnFile">檔案</button>
     <div class="pop">
       <div class="head">這個模型</div>
-      <button id="btnSave">存檔</button>
+      <button id="btnNew">新檔案</button>
+      <button id="btnSave" title="Ctrl+S">存檔</button>
       <button id="btnOpen">開啟舊檔</button>
       <div class="head">放東西進來</div>
       <button id="btnPlace">插入元件（存檔）</button>
@@ -371,7 +377,7 @@
 </div>
 
 <aside id="tree"><h2>物件樹</h2><div id="treeBody"></div><div id="hidBar"><span id="hidTxt"></span><button id="showAll" type="button">全部顯示</button></div><div id="gauge"><div class="row"><span class="lbl">面數</span><span class="track"><span class="fill" id="gFace"></span></span><span class="val" id="gFaceN">0</span></div><div class="row"><span class="lbl">暫存</span><span class="track"><span class="fill" id="gMem"></span></span><span class="val" id="gMemN">0%</span></div><div class="row"><span class="lbl">重算</span><span class="track"><span class="fill" id="gMs"></span></span><span class="val" id="gMsN">0ms</span></div><div class="row"><span class="lbl">存檔</span><span class="sv never" id="gSaveN">從沒存過</span></div><div class="mode" id="gStore"></div><div class="note" id="gNote"></div></div></aside>
-<div id="view"><button class="tgl" id="tglTree" type="button" title="收起／展開物件樹">◀</button><button class="tgl" id="tglInsp" type="button" title="收起／展開屬性">▶</button><div id="busy"><span id="busyTxt">計算中</span><button id="busyStop" type="button">取消</button></div><div id="marquee"></div><button id="hintBtn" type="button" title="操作說明">?</button><div id="nav"><button type="button" data-v="top" title="從上往下看（俯視圖）">上</button><button type="button" data-v="bottom" title="從下往上看（仰視圖）">下</button><button type="button" data-v="front" title="從正前方看">前</button><button type="button" data-v="back" title="從正後方看">後</button><button type="button" data-v="left" title="從正左方看">左</button><button type="button" data-v="right" title="從正右方看">右</button><button type="button" data-v="iso" title="回到斜著看的角度">斜</button><button id="btnOrtho" type="button" title="正交視圖：不管遠近都一樣大，方便比對尺寸和對齊（再點一下換回透視）">正</button></div><div id="hint"><b>動東西</b>拖物件＝平面移動（從前後左右平著看時只會左右移）　拖黃錐＝調高度（從正上方看時會收起來）　拖到一半按 Esc＝取消這次動作<br>拖角落白點＝等比縮放（按住 Shift 連高度一起）　拖邊中點＝只拉那一邊　拖頂部藍點＝只改高度<br>按住 Ctrl 拖＝讓它坐到下面那個東西的表面上<br>方向鍵＝推動（一步＝上面的「格線」）　Ctrl＋上下＝調高度　加按 Shift＝一次走十倍<b>選東西</b>點物件＝選取　Shift＋點＝加選　點空白處＝取消選取<br>空白處拖＝框選（框到的全選，被別的東西擋住也算）<b>看東西</b>按住 Alt 移動＝平移　Alt＋Shift 移動＝轉視角（不必按鍵，觸控板也好用）<br>右鍵拖＝轉視角　中鍵拖＝平移　捲動＝遠近<br>右下角上下前後左右＝轉到那一面的正視圖（鏡頭會滑過去）　斜＝回到斜著看的角度<br>右下角「正」＝正交視圖，不管遠近都一樣大，比對尺寸和對齊用（「上」＋「正」＝真正平的俯視圖）<b>快速鍵</b>Ctrl+D＝複製（拖到定位後再按，會照同樣的距離一直排下去）<br>Ctrl+G＝合體（孔洞會挖穿）　Ctrl+Shift+G＝拆開　Delete＝刪除　Ctrl+Z＝上一步（加 Shift＝下一步）<br>H＝實體↔孔洞（只選一個時）　Ctrl+H＝藏起來／叫回來（沒選東西＝全部顯示）</div></div>
+<div id="view"><button class="tgl" id="tglTree" type="button" title="收起／展開物件樹">◀</button><button class="tgl" id="tglInsp" type="button" title="收起／展開屬性">▶</button><div id="busy"><span id="busyTxt">計算中</span><button id="busyStop" type="button">取消</button></div><div id="marquee"></div><button id="hintBtn" type="button" title="操作說明">?</button><div id="nav"><button type="button" data-v="top" title="從上往下看（俯視圖）">上</button><button type="button" data-v="bottom" title="從下往上看（仰視圖）">下</button><button type="button" data-v="front" title="從正前方看">前</button><button type="button" data-v="back" title="從正後方看">後</button><button type="button" data-v="left" title="從正左方看">左</button><button type="button" data-v="right" title="從正右方看">右</button><button type="button" data-v="iso" title="回到斜著看的角度">斜</button><button id="btnOrtho" type="button" title="正交視圖：不管遠近都一樣大，方便比對尺寸和對齊（再點一下換回透視）">正</button></div><div id="hint"><b>動東西</b>拖物件＝平面移動（從前後左右平著看時只會左右移）　拖黃錐＝調高度（從正上方看時會收起來）　拖到一半按 Esc＝取消這次動作<br>拖角落方塊＝等比縮放（按住 Shift 連高度一起）　拖邊中點＝只拉那一邊　拖頂部藍方塊＝只改高度<br>按住 Ctrl 拖＝讓它坐到下面那個東西的表面上<br>方向鍵＝推動（一步＝上面的「格線」）　Ctrl＋上下＝調高度　加按 Shift＝一次走十倍<b>選東西</b>點物件＝選取　Shift＋點＝加選　點空白處＝取消選取<br>空白處拖＝框選（框到的全選，被別的東西擋住也算）<b>看東西</b>按住 Alt 移動＝平移　Alt＋Shift 移動＝轉視角（不必按鍵，觸控板也好用）<br>右鍵拖＝轉視角　中鍵拖＝平移　捲動＝遠近<br>右下角上下前後左右＝轉到那一面的正視圖（鏡頭會滑過去）　斜＝回到斜著看的角度<br>右下角「正」＝正交視圖，不管遠近都一樣大，比對尺寸和對齊用（「上」＋「正」＝真正平的俯視圖）<b>快速鍵</b>Ctrl+D＝複製（拖到定位後再按，會照同樣的距離一直排下去）<br>Ctrl+G＝合體（孔洞會挖穿）　Ctrl+Shift+G＝拆開　Delete＝刪除　Ctrl+Z＝上一步（加 Shift＝下一步）<br>Ctrl+C／V＝複製、貼上　Ctrl+A＝全選　Ctrl+Y＝下一步　Ctrl+S＝存檔<br>H＝實體↔孔洞（只選一個時）　Ctrl+H＝藏起來／叫回來（沒選東西＝全部顯示）</div></div>
 <div id="dim"></div>
 <div id="dimLblX" class="dimLbl"></div><div id="dimLblY" class="dimLbl"></div><div id="dimLblZ" class="dimLbl"></div>
 <div id="svgDlgBg" class="dlgBg"><div id="svgDlg" class="dlg">
@@ -395,7 +401,7 @@
 </div>
 <div id="txtDlgBg" class="dlgBg"><div id="txtDlg" class="dlg">
   <h3>加入文字</h3>
-  <div class="sub">做出來是一塊實體，可以改成孔洞、可以跟外殼組合</div>
+  <div class="sub">做出來是一塊實體，可以改成孔洞、可以跟外殼合體</div>
   <textarea id="txtIn" placeholder="要刻的字（可以換行）">文字</textarea>
   <div class="lab">字型（電腦上要裝了才有，沒有就用預設的）</div>
   <select id="txtFont">
@@ -438,6 +444,25 @@
     <button id="expAll"></button>
     <button id="expSel"></button>
     <button id="expCancel"></button>
+  </div>
+</div></div>
+<div id="saveDlgBg" class="dlgBg"><div id="saveDlg" class="dlg">
+  <h3>存檔</h3>
+  <div class="lab">檔名</div>
+  <input type="text" id="saveName" placeholder="例如：701 王小明 筆筒" maxlength="80">
+  <div class="tip">會存到瀏覽器的「下載」資料夾。之後匯出 STL、OBJ、SVG 也用這個名字。</div>
+  <div class="foot">
+    <button id="saveCancel">取消</button>
+    <button id="saveOk">存檔</button>
+  </div>
+</div></div>
+<div id="newDlgBg" class="dlgBg"><div id="newDlg" class="dlg">
+  <h3>開新的檔案</h3>
+  <p>現在這個作品還有沒存到檔案裡的內容。要先存起來嗎？</p>
+  <div class="opts">
+    <button id="newSave">先存檔，再開新的</button>
+    <button id="newDrop">不用存，直接開新的</button>
+    <button id="newCancel">取消</button>
   </div>
 </div></div>
 <aside id="insp"><h2>基本元件</h2><div id="palette"></div><div class="grp"><h2>屬性</h2></div><div id="inspBody"></div></aside>
@@ -1110,7 +1135,8 @@ function tubeGeo(n){
   const s=n.size||[1,1,1];
   const sx=Math.abs(s[0])||1, sy=Math.abs(s[1])||1;
   const ro=sx/2;
-  const t=Math.max(.05,Math.min(tubeWall(n),ro-.05));
+  // 很細的管子（外徑不到 0.2mm）扣不出 0.05 的洞，改用半徑的一半，免得內徑變成 0
+  const t=ro<.1?ro/2:Math.max(.05,Math.min(tubeWall(n),ro-.05));
   const ri=ro-t, hy=sy/2;
   const g=new THREE.LatheGeometry([
     new THREE.Vector2(ro,-hy), new THREE.Vector2(ro,hy),
@@ -1292,8 +1318,8 @@ function evalNode(n){return drain(evalNodeG(n));}
 
 /* ------- 歷史（上一步 / 下一步） ------- */
 function snapshot(){return JSON.stringify({roots,uid});}
-function pushUndo(){dirty=true;undoStack.push(snapshot());if(undoStack.length>60)undoStack.shift();redoStack.length=0;}
-function restore(s){const d=JSON.parse(s);roots=d.roots;uid=d.uid;
+function pushUndo(){dirty=true;sample=false;undoStack.push(snapshot());if(undoStack.length>60)undoStack.shift();redoStack.length=0;}
+function restore(s){const d=JSON.parse(s);dirty=true;roots=d.roots;uid=d.uid;
   selected=selected.filter(id=>roots.some(r=>r.id===id));rebuild();}
 function undo(){if(!undoStack.length)return;redoStack.push(snapshot());restore(undoStack.pop());}
 function redo(){if(!redoStack.length)return;undoStack.push(snapshot());restore(redoStack.pop());}
@@ -1457,7 +1483,7 @@ function updateCam(){
      不然要等下一次點選才會變大小——使用者實際回報過。拖曳中不動任何把手。 */
   if(handBox&&!mode) placeHandles(handBox);
   else if(ringBox&&mode!=='rotate')
-    placeRings(ringBox,ringBox.getCenter(new THREE.Vector3()),Math.max(1.6,sph.r*0.019));
+    placeRings(ringBox,ringBox.getCenter(new THREE.Vector3()),handSize());
 }
 /* ---- 六面導覽：滑過去，不要用跳的 ----
    瞬間切換的話，人不知道自己剛剛從哪轉到哪，一樣會迷路；滑過去的那 0.4 秒
@@ -1945,7 +1971,8 @@ function boxOfId(id){
 /* 屬性面板上把合體的尺寸改成真實毫米：使用者打的是 mm，這裡換算成倍率。
    換算的方式跟拖白點縮放完全一樣（轉正的套進 size，轉斜的記進 post），
    差別只在錨點——拖把手是「對面那一邊不動」，打字進去則是「中心不動」，
-   跟形狀改尺寸的行為一致。中心用差值矩陣算：把舊的中心點套一次
+   但高度例外：底部不動、往上長，不然改高一點就陷進地板。
+   跟形狀改尺寸的行為一致（見 keepBottom）。中心用差值矩陣算：把舊的中心點套一次
    M新·M舊⁻¹，跑掉多少就從 pos 補回去。 */
 /* 拖曳中 mesh 身上有預覽用的位移／縮放（幾何體還沒重算），所以量的時候
    要連 matrixWorld 一起套，面板上的數字才會跟著手一起變。 */
@@ -1956,8 +1983,8 @@ function worldBoxOfId(id){
 }
 function setGroupDim(n,k,mm,dim){
   const cur=dim&&dim[k];
-  if(!cur||cur<1e-6){drawInspector();return;}
-  const v=Math.max(.1,mm), f=v/cur;
+  if(!cur||cur<1e-6||!(mm>0)){drawInspector();return;}
+  const v=Math.max(MIN_SIZE,mm), f=v/cur;
   if(Math.abs(f-1)<1e-9){drawInspector();return;}
   pushUndo();
   const M0=matrixOf(n), c=worldBoxOfId(n.id).getCenter(new THREE.Vector3());
@@ -1971,9 +1998,28 @@ function setGroupDim(n,k,mm,dim){
   const D=new THREE.Matrix4().multiplyMatrices(
     matrixOf(n),new THREE.Matrix4().copy(M0).invert());
   const c2=c.clone().applyMatrix4(D);
+  if(k===1)c.y+=(v-cur)/2;          // 高度：底部不動
   for(let t=0;t<3;t++)
     n.pos[t]=Math.round((n.pos[t]+c.getComponent(t)-c2.getComponent(t))*1000)/1000;
   rebuild();
+}
+/* 改尺寸的時候底部留在原來的高度，往上長。以前是中心不動，20mm 的方塊改成
+   40mm，底部就陷到地板下 10mm，雷切剖面也跟著切錯位置。
+   直接量頂點而不是量方框，躺著的圓柱、轉斜的東西才會準。 */
+function bottomY(n){
+  const e=matrixOf(n).elements;
+  let g=null;
+  const a=n.kind==='mesh'?n.tri:(g=baseGeo(n)).getAttribute('position').array;
+  let m=1/0;
+  for(let i=0;i<a.length;i+=3)m=Math.min(m,e[1]*a[i]+e[5]*a[i+1]+e[9]*a[i+2]+e[13]);
+  if(g)g.dispose();
+  return m;
+}
+function keepBottom(n,change){
+  const y=bottomY(n);
+  change();
+  const d=y-bottomY(n);
+  if(Math.abs(d)>1e-4)n.pos[1]=Math.round((n.pos[1]+d)*1000)/1000;
 }
 /* 合體在「自己的座標系」裡的中心（套 matrixOf 之前）。打角度時要繞著它轉。
    用這個而不用世界座標的外框中心，是因為外框中心會隨角度跑掉：不對稱的東西
@@ -2015,9 +2061,12 @@ function selBox(){
     b.union(new THREE.Box3().copy(m.geometry.boundingBox));any=true;}
   return any?b:null;
 }
+/* 把手在畫面上永遠一樣大，所以大小只看鏡頭距離。以前有個 1.6mm 的下限，拉近看
+   小東西時把手跟著變大，2mm 的零件整個被白點蓋滿，點不到。 */
+function handSize(){return sph.r*.019;}
 function placeHandles(b){
   const c=b.getCenter(new THREE.Vector3());
-  const s=Math.max(1.6,sph.r*0.019);
+  const s=handSize();
   /* 從正上方（或正下方）看的時候，高度是朝著你的方向，拖了也看不出來。偏偏兩顆調高度的
      把手（黃錐、藍點）就疊在物件正中央，想搬東西的人一抓就抓到它們——實際踩過，
      方塊被拉到 97mm 高，畫面上幾乎沒變。所以離垂直 15 度以內就收起來。 */
@@ -2033,12 +2082,18 @@ function placeHandles(b){
     for(const r of rings)r.visible=false;
     ringBox=null;handBox=b.clone();return;
   }
+  /* 東西在畫面上比把手還小的時候，把手往外站開，中間留出空位才點得到物件本身。
+     夠大的時候 hx／hz 就是真正的半寬，跟以前一樣貼在邊上。
+     把手因此不一定站在邊界上，所以縮放量的是「滑鼠移動了多少」（見 scaleH）。 */
+  const wx=(b.max.x-b.min.x)/2, wz=(b.max.z-b.min.z)/2;
+  const hx=Math.max(wx,s*2), hz=Math.max(wz,s*2);
+  const lift=Math.max(0,Math.min(s*1.2,s*2-Math.max(wx,wz)));
   for(const h of handles){
     const d=h.userData;
     h.position.set(
-      d.sy? c.x : c.x+d.sx*(b.max.x-b.min.x)/2,
-      d.sy? b.max.y : b.min.y,
-      d.sy? c.z : c.z+d.sz*(b.max.z-b.min.z)/2);
+      d.sy? c.x : c.x+d.sx*hx,
+      d.sy? b.max.y+lift : b.min.y,
+      d.sy? c.z : c.z+d.sz*hz);
     h.scale.setScalar(s);
     /* 正對著某一面平平看時，朝著你的那個方向拉不動，那兩顆收起來；角落的也收起來，
        因為它跟邊上那顆疊在同一個位置、又在前面，一抓就連看不見的深度一起改。
@@ -2101,7 +2156,7 @@ function showDim(b){
   const r=renderer.domElement.getBoundingClientRect();
   dimEl.style.left=(r.left+(p.x*.5+.5)*r.width)+'px';
   dimEl.style.top=(r.top+(-p.y*.5+.5)*r.height)+'px';
-  const f=v=>(Math.round(v*10)/10).toFixed(1);
+  const f=mmText;
   dimEl.innerHTML=`寬 ${f(s.x)} × 深 ${f(s.z)} × 高 ${f(s.y)} <span>mm</span>`;
   dimEl.style.display='block';
 }
@@ -2181,6 +2236,10 @@ function placeDimLbl(el,p,txt){
 let dimBox=null;
 function setDimBox(b){dimBox=b?b.clone():null;if(!b)layoutDims();}
 const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+/* 毫米的寫法：平常一位小數就夠；不到 1mm 的薄東西多給一位，0.25 才不會寫成 0.3 */
+function mmText(v){
+  return v.toFixed(v<1&&Math.abs(v*10-Math.round(v*10))>.01?2:1);
+}
 function layoutDims(){
   if(!dimBox){
     dimLayer.visible=false;
@@ -2188,7 +2247,7 @@ function layoutDims(){
     return;
   }
   const b=dimBox,c=b.getCenter(new THREE.Vector3()),sz=b.getSize(new THREE.Vector3());
-  const s=Math.max(1.6,sph.r*0.019),off=s*2.6,ah=s*1.5;
+  const s=handSize(),off=s*2.6,ah=s*1.5;
   /* 擺在「離鏡頭遠」的那個角，跟旋轉圈圈同一側：標註線和箭頭本來就是
      depthTest:false 畫在最上面的，被物件擋住也照樣看得見，所以不必為了看得見
      把它們挪到你和模型之間——那反而會橫在正在看的東西前面。
@@ -2196,7 +2255,7 @@ function layoutDims(){
   const kx=camera.position.x>=c.x?-1:1,kz=camera.position.z>=c.z?-1:1;
   const X0=kx>0?b.max.x:b.min.x,Z0=kz>0?b.max.z:b.min.z;
   const xl=X0+kx*off,zl=Z0+kz*off;
-  const f=v=>(Math.round(v*10)/10).toFixed(1);
+  const f=mmText;
   const tiny=1e-4;
   // 寬（X）：貼著底面，往 z 的外側讓開
   if(sz.x>tiny){
@@ -2236,6 +2295,7 @@ function dragCopy(n){
           post:n.post?n.post.slice():undefined};
 }
 let SNAP=1;
+const MIN_SIZE=.1;      // 形狀最薄可以做到多少 mm。墊片 0.3mm 是真的會用到的
 /* 拖曳算出來的數字四捨五入到第幾位，要跟著格距走：格距 1mm 以上留一位小數
    就夠了，0.25／0.1 這種細格留三位，不然剛吸附好的位置馬上又被捨掉。 */
 function q(v){const d=SNAP>=1?10:1000;return Math.round(v*d)/d;}
@@ -2398,8 +2458,11 @@ renderer.domElement.addEventListener('pointerdown',e=>{
       Lz:Math.max(.001,b.max.z-b.min.z),
       Ly:Math.max(.001,b.max.y-b.min.y),
       hp:obj.position.clone(),
-      pl:dragPlane(obj.position.clone().setY(b.min.y),hh[0].distance)
+      pl:dragPlane(obj.position.clone().setY(b.min.y),hh[0].distance),
+      sx:d.sx,sz:d.sz
     };
+    start.p=d.axes==='y'?hitVertical(start.hp):hitDrag(start.pl);
+    if(!start.p)return;
     mode='scaleH';return;
   }
   if(hits.length){
@@ -2544,19 +2607,21 @@ addEventListener('pointermove',e=>{
     const A=start.axes;
     let fx=1,fy=1,fz=1;
     const cl=v=>Math.max(.02,Math.min(40,v));
+    /* 新的長度＝原本的長度＋滑鼠從按下去到現在移動了多少，再吸到格線。
+       移動不到半格就維持原樣：不然 0.3mm 的薄片只是點一下把手、手抖一個像素，
+       就會被吸成 1mm。下限也不能超過原本的長度，否則往內拉反而變厚。 */
+    const len=(L0,dv)=>Math.abs(dv)<SNAP/2?L0
+      :Math.max(Math.min(SNAP,L0),Math.round((L0+dv)/SNAP)*SNAP);
     if(A==='y'){
       const p=hitVertical(start.hp);if(!p)return;
-      const L=Math.max(SNAP,Math.round((p.y-start.ay)/SNAP)*SNAP);
-      fy=cl(L/start.Ly);
+      fy=cl(len(start.Ly,p.y-start.p.y)/start.Ly);
     }else{
       const p=hitDrag(start.pl);if(!p)return;
       if(A==='x'||A==='xz'){
-        const L=Math.max(SNAP,Math.round(Math.abs(p.x-start.ax)/SNAP)*SNAP);
-        fx=cl(L/start.Lx);
+        fx=cl(len(start.Lx,(p.x-start.p.x)*start.sx)/start.Lx);
       }
       if(A==='z'||A==='xz'){
-        const L=Math.max(SNAP,Math.round(Math.abs(p.z-start.az)/SNAP)*SNAP);
-        fz=cl(L/start.Lz);
+        fz=cl(len(start.Lz,(p.z-start.p.z)*start.sz)/start.Lz);
       }
       if(A==='xz'){
         // 平著看時只有一個方向拉得動，另一個永遠是 1；取最大值的話就縮不小了
@@ -2579,10 +2644,10 @@ addEventListener('pointermove',e=>{
           /* 形狀和匯入的模型，size 量的是毫米，四捨五入到 SNAP 那一格剛剛好。
              但合體／群組的 size 是「倍率」（基準是 1），同一個 q() 就變成
              10% 一格——拉成 55mm 放開會跳成 56mm，使用者回報過。
-             所以組合走自己的精度，最小值也不能用 0.5（那是半個倍率）。 */
+             所以組合走自己的精度，最小值也不能用 MIN_SIZE（那是倍率）。 */
           n.size[j]=n.kind==='group'
             ?Math.max(.001,Math.round(s0.size[j]*F[k]*1e6)/1e6)
-            :Math.max(Math.min(.5,SNAP),q(s0.size[j]*F[k]));
+            :Math.max(MIN_SIZE,q(s0.size[j]*F[k]));
         }else{
           // 轉斜了：把倍率直接記成世界方向的拉伸，拉哪邊就往哪邊變形
           n.post[k]=Math.max(.02,Math.min(50,
@@ -3065,7 +3130,7 @@ function drawInspector(){
       host.innerHTML=`<div class="empty">選了 ${selected.length} 個。</div>
         <div class="grp"><h2>對齊</h2></div>
         <div class="seg">${btn('x',-1,'左')}${btn('x',0,'中')}${btn('x',1,'右')}</div>
-        <div class="seg">${btn('z',-1,'前')}${btn('z',0,'中')}${btn('z',1,'後')}</div>
+        <div class="seg">${btn('z',1,'前')}${btn('z',0,'中')}${btn('z',-1,'後')}</div>
         <div class="seg">${btn('y',-1,'下')}${btn('y',0,'中')}${btn('y',1,'上')}</div>
         <div class="grp"><h2>鏡像（繞整包的中心翻）</h2></div>
         <div class="seg">${mbtn('x','左右')}${mbtn('y','上下')}${mbtn('z','前後')}</div>
@@ -3122,7 +3187,7 @@ function drawInspector(){
     <div class="g9">
       <span></span><span class="hd">X</span><span class="hd">Y</span><span class="hd">Z</span>
       ${set||(n.kind==='group'&&!gdim)?'':`<span class="rl">尺寸<small>mm</small></span>
-      ${gdim?gdim.map((v,i)=>cell(Math.round(v*10)/10,'gsize',i)).join('')
+      ${gdim?gdim.map((v,i)=>cell(+mmText(v),'gsize',i)).join('')
             :`${cell(n.size[0],'size',0)}${cell(n.size[1],'size',1)}${cell(n.size[2],'size',2)}`}`}
       <span class="rl">位置<small>mm</small></span>
       ${cell(n.pos[0],'pos',0)}${cell(n.pos[1],'pos',1)}${cell(n.pos[2],'pos',2)}
@@ -3166,10 +3231,12 @@ function drawInspector(){
     inp.onchange=()=>{
       if(inp.dataset.p==='gsize'){setGroupDim(n,+inp.dataset.i,parseFloat(inp.value)||0,gdim);return;}
       if(inp.dataset.p==='rot'&&n.kind==='group'){setGroupRot(n,+inp.dataset.i,parseFloat(inp.value)||0);return;}
-      pushUndo();
-      let v=parseFloat(inp.value)||0;
-      if(inp.dataset.p==='size')v=Math.max(.5,v);
-      n[inp.dataset.p][+inp.dataset.i]=v;rebuild();};
+      const v=parseFloat(inp.value)||0, i=+inp.dataset.i;
+      if(inp.dataset.p==='size'){
+        if(!(v>0)){drawInspector();return;}      // 清空或打 0：當作沒改，數字跳回原本的
+        pushUndo();keepBottom(n,()=>{n.size[i]=Math.max(MIN_SIZE,v);});
+      }else{pushUndo();n[inp.dataset.p][i]=v;}
+      rebuild();};
   });
   const rad=document.getElementById('rad');
   if(rad)rad.onchange=()=>{pushUndo();
@@ -3300,7 +3367,7 @@ document.getElementById('btnUngroup').onclick=()=>{
 
   const bad=plan.filter(x=>!x.exact).length;
   if(bad&&!confirm(
-      `這個組合本身被轉過或拉過，裡面有 ${bad} 個零件是「轉斜之後又拉伸」的。
+      `這個合體本身被轉過或拉過，裡面有 ${bad} 個零件是「轉斜之後又拉伸」的。
 
 `+
       `這兩件事疊在一起會讓形狀帶著歪斜，而拆開之後每個零件只能記
@@ -3310,7 +3377,7 @@ document.getElementById('btnUngroup').onclick=()=>{
       `會跟現在**長得不一樣**。
 
 `+
-      `如果不想變形，可以先把組合自己的旋轉和尺寸歸零再拆。
+      `如果不想變形，可以先把合體自己的旋轉和尺寸歸零再拆。
 
 `+
       `還是要拆開嗎？`))return;
@@ -3362,6 +3429,29 @@ function duplicateSel(){
   ghostClear();rebuild();
 }
 document.getElementById('btnDup').onclick=duplicateSel;
+/* Ctrl+C／Ctrl+V：記在記憶體裡，不碰系統剪貼簿。貼上的那份往右前方挪 10mm，連續貼就
+   一份一份排開；原本那個刪掉了、換了一個檔案，照樣貼得出來。
+   只認內容不接節奏——要排等距的一整排是 Ctrl+D 的事。 */
+let clip=null;
+function copySel(){
+  const src=roots.filter(n=>selected.includes(n.id));
+  if(src.length)clip={json:JSON.stringify(src),k:0};
+}
+function pasteClip(){
+  if(!clip)return;
+  pushUndo();
+  const list=JSON.parse(clip.json), d=10*++clip.k;
+  for(const n of list){
+    renumber(n);
+    n.pos[0]=Math.round((n.pos[0]+d)*100)/100;n.pos[2]=Math.round((n.pos[2]+d)*100)/100;
+  }
+  roots=roots.concat(list);selected=list.map(n=>n.id);
+  ghostClear();rebuild();
+}
+function selectAll(){
+  selected=roots.filter(n=>!n.hide).map(n=>n.id);
+  drawTree();drawInspector();updateHandles();
+}
 document.getElementById('btnDel').onclick=()=>{
   if(!selected.length)return;pushUndo();
   ghostClear();unstage(selected);
@@ -3382,6 +3472,15 @@ document.getElementById('btnFit').onclick=()=>{
    刪掉（編輯文字時刪掉的正是正在改的那一塊），打 h 會把它變成孔洞。 */
 function dlgOpen(){return !!document.querySelector('.dlgBg.on');}
 addEventListener('keydown',e=>{
+  /* Ctrl+S 不管游標在哪都要攔下來，不然瀏覽器會跳出「另存網頁」。
+     面板上打到一半的數字先送出去，存到的才是使用者看到的樣子。 */
+  if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='s'){
+    e.preventDefault();
+    if(dlgOpen()||mode||e.repeat)return;
+    const a=document.activeElement;
+    if(a&&a._draft)a.blur();
+    saveDoc(true);return;
+  }
   if(dlgOpen())return;
   const t=e.target;
   if(t.tagName==='INPUT'||t.tagName==='TEXTAREA'){
@@ -3393,7 +3492,15 @@ addEventListener('keydown',e=>{
   }
   const k=e.key.toLowerCase();
   if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();e.shiftKey?redo():undo();}
+  if((e.ctrlKey||e.metaKey)&&k==='y'){e.preventDefault();redo();}
   if((e.ctrlKey||e.metaKey)&&k==='d'){e.preventDefault();duplicateSel();}
+  /* 游標在輸入框裡時，全選／複製／貼上是對那一格的字，不攔。網頁上反白了一段字
+     （例如操作說明）再按 Ctrl+C，也是要複製那段字。 */
+  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&!mode&&t.tagName!=='INPUT'){
+    if(k==='a'){e.preventDefault();selectAll();}
+    if(k==='c'&&!String(getSelection())&&selected.length){e.preventDefault();copySel();}
+    if(k==='v'&&clip){e.preventDefault();pasteClip();}
+  }
   if((e.ctrlKey||e.metaKey)&&k==='g'){e.preventDefault();
     document.getElementById(e.shiftKey?'btnUngroup':'btnGroup').click();}
   if(k==='delete'||k==='backspace')document.getElementById('btnDel').click();
@@ -3491,17 +3598,74 @@ addEventListener('keydown',e=>{
 function download(name,blob){
   if(window.self!==window.top){
     alert('預覽視窗不允許下載檔案。\n請先把這個 HTML 檔存到電腦，雙擊打開後再操作。');
-    return;
+    return false;
   }
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);a.download=name;
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  return true;
 }
-document.getElementById('btnSave').onclick=()=>{
+/* ---- 檔名 ----
+   以前永遠是 model.json，全班交上來分不出是誰的。現在存檔會問一次名字，匯出也用它。
+   docName 跟著暫存走，關掉再開還在。docNamed＝「這次打開之後已經取過（或從檔案開進來）」，
+   Ctrl+S 才敢不問直接存——共用電腦上，下一個人不該默默存成上一個人的名字。 */
+let docName='', docNamed=false;
+function cleanName(s){
+  return s.replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').replace(/\.(json|csg)$/i,'')
+          .replace(/^[\s.]+|[\s.]+$/g,'').slice(0,80);
+}
+function fileBase(){return docName||'model';}
+/* 小視窗的共同部分：接好按鈕、Esc、點背景，回傳按了哪一個。取消一律是 null。 */
+function askDlg(id,btns,focus,onKey){
+  const el=x=>document.getElementById(x), bg=el(id);
+  return new Promise(res=>{
+    const done=v=>{
+      bg.classList.remove('on');bg.onclick=null;removeEventListener('keydown',key);
+      if(document.activeElement)document.activeElement.blur();
+      res(v);
+    };
+    // 中文輸入法選字時的 Enter／Esc 是給輸入法的，不可以當成送出或取消
+    const key=e=>{
+      if(e.isComposing||e.keyCode===229)return;
+      if(e.key==='Escape')done(null); else if(onKey)onKey(e,done);
+    };
+    for(const b in btns)el(b).onclick=()=>done(btns[b]);
+    bg.onclick=e=>{if(e.target===bg)done(null);};
+    addEventListener('keydown',key);
+    bg.classList.add('on');
+    el(focus).focus();
+  });
+}
+/* quiet：已經取過名字就不再問（Ctrl+S 用）。回傳有沒有真的存出去。 */
+async function saveDoc(quiet){
+  if(!(quiet&&docNamed)){
+    const inp=document.getElementById('saveName');
+    inp.value=docName;
+    const ask=askDlg('saveDlgBg',{saveOk:true,saveCancel:null},'saveName',
+      (e,done)=>{if(e.key==='Enter'&&e.target===inp){e.preventDefault();done(true);}});
+    inp.select();
+    if(!await ask)return false;
+    docName=cleanName(inp.value);docNamed=!!docName;
+  }
   const data={format:'csg-modeler',version:1,unit:'mm',roots,uid};
-  download('model.json',new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));
-  markSaved();
+  if(!download(fileBase()+'.json',new Blob([JSON.stringify(data,null,1)],{type:'application/json'})))return false;
+  markSaved();autosave();
+  return true;
+}
+document.getElementById('btnSave').onclick=()=>saveDoc(false);
+/* 新檔案：清空場上。還沒存過的先問，而且照樣留一步 undo，按錯了退得回來。 */
+document.getElementById('btnNew').onclick=async()=>{
+  if(roots.length&&!sample&&(dirty||lastSaveAt==null)){
+    const v=await askDlg('newDlgBg',{newSave:'save',newDrop:'drop',newCancel:null},'newSave');
+    if(!v||(v==='save'&&!await saveDoc(false)))return;
+  }
+  if(roots.length)pushUndo();
+  ghostClear();dropGeoCache();
+  roots=[];selected=[];dupChain=null;
+  docName='';docNamed=false;lastSaveAt=null;dirty=false;
+  stopFly();target.set(0,10,0);sph={r:150,theta:Math.PI*.28,phi:Math.PI*.32};updateCam();
+  rebuild();
 };
 document.getElementById('btnOpen').onclick=()=>document.getElementById('fileIn').click();
 document.getElementById('fileIn').onchange=e=>{
@@ -3515,6 +3679,7 @@ document.getElementById('fileIn').onchange=e=>{
       dropGeoCache();          // 換一個檔案，舊的幾何體全部作廢
       roots=migrate(d.roots);uid=d.uid||(1+Math.max(0,...JSON.stringify(d.roots).match(/"id":(\d+)/g)
         .map(s=>+s.split(':')[1])));
+      docName=cleanName(f.name.replace(/( ?\(\d+\))?\.(json|csg)$/i,''));docNamed=!!docName;
       selected=[];rebuild();
       markSaved();          // 剛從檔案讀進來，這一份在硬碟上是有的
     }catch(err){alert('這個檔案讀不進來：'+err.message);}
@@ -3694,7 +3859,7 @@ async function autosave(){
   // 不能暫存就連算都不要算——encodeTree 對幾十萬個三角形是有成本的，
   // 算出一個沒地方放的字串是白花力氣。
   if(STORE.mode==='none'){saveChars=0;saveFull=false;saveLost=0;return;}
-  const str=encodeTree({roots,uid});
+  const str=encodeTree({roots,uid,name:docName});
   saveChars=str.length;
   try{await storePut(str);saveFull=false;saveLost=0;regauge();return;}
   catch(e){}
@@ -3702,7 +3867,7 @@ async function autosave(){
   lostCount=0;
   const lite=stripMesh(roots);
   try{
-    await storePut(encodeTree({roots:lite,uid}));
+    await storePut(encodeTree({roots:lite,uid,name:docName}));
     saveFull=true;saveLost=lostCount;
   }catch(e){
     // 連這樣都塞不下（幾乎不會發生），至少不要留一份半舊的在那裡騙人
@@ -3742,7 +3907,7 @@ async function autoload(){
     if(!s)return false;
     const d=JSON.parse(s);
     if(!Array.isArray(d.roots)||!d.roots.length)return false;
-    dropGeoCache();roots=migrate(decodeTri(d.roots));uid=d.uid;
+    dropGeoCache();roots=migrate(decodeTri(d.roots));uid=d.uid;docName=cleanName(String(d.name||''));
     const lost=countLost(roots);
     if(lost.length)setTimeout(()=>alert(
       '上次暫存的空間不夠，這些匯入的模型只留下位置和尺寸：\n\n'+
@@ -3751,7 +3916,7 @@ async function autoload(){
     // 從小格子撿回來的（這台電腦剛好開始有大倉庫可以用）：搬進大倉庫、
     // 小格子那一份刪掉，免得下次大倉庫被擋時又讀到一份舊的騙人。
     if(STORE.mode==='idb'){
-      try{await storePut(encodeTree({roots,uid}));localStorage.removeItem(LS_KEY);}catch(e){}
+      try{await storePut(encodeTree({roots,uid,name:docName}));localStorage.removeItem(LS_KEY);}catch(e){}
     }
     return true;
   }catch(e){return false;}
@@ -3781,7 +3946,7 @@ function setBar(id,ratio){
 }
 /* 「上次存檔」這一行三種模式都有用，而且它回答的是學生心裡沒問出口的
    那個問題——我的東西在哪裡。暫存只是草稿，存出來的 JSON 才是抽屜。 */
-let lastSaveAt=null, dirty=false;
+let lastSaveAt=null, dirty=false, sample=false;   // sample＝場上是沒動過的開場範例
 function markSaved(){lastSaveAt=Date.now();dirty=false;updateSaveRow();}
 function updateSaveRow(){
   const el=document.getElementById('gSaveN');
@@ -3984,7 +4149,7 @@ document.getElementById('fileStl').onchange=e=>{
       else if(tris>STL_SOFT&&tris<=STL_HEAVY&&!confirm(
         `這個 STL 有 ${tris.toLocaleString()} 個面，算是偏重的。\n`+
         `放進來之後每次移動、縮放放開滑鼠都要重算，可能會頓好幾秒。\n`+
-        `右下角油表會告訴你還剩多少餘裕。\n\n要繼續嗎？`))return;
+        `左下角油表會告訴你還剩多少餘裕。\n\n要繼續嗎？`))return;
 
       const {tri,size,height}=normalizeTris(v);
       pushUndo();
@@ -4575,7 +4740,8 @@ async function addText(){
 }
 /* 重新編輯：只換掉三角形，pos/rot/post 一個都不碰，所以搬到哪、轉幾度、
    翻過面全部留著。size 也只在「視窗裡真的改了那一格」時才動——
-   沒動過就沿用你現在拉成的尺寸。字變長是往兩邊長（中心不動）。 */
+   沒動過就沿用你現在拉成的尺寸。字變長是往兩邊長（中心不動），
+   變厚則是往上長（底部不動，見 keepBottom），不然會陷進地板。 */
 async function editText(n){
   const opt=await askText(n.txt||txtOpt);
   if(!opt)return;
@@ -4588,8 +4754,10 @@ async function editText(n){
   const th = same(old.thick,opt.thick) ? Math.abs(cur[1]) : opt.thick;  // 厚度
   const f  = h/(r.size[2]||1);
   const rd = v=>Math.round(v*1e3)/1e3;
-  n.tri=r.tri;
-  n.size=[rd(r.size[0]*f)*sg(cur[0]), rd(th)*sg(cur[1]), rd(h)*sg(cur[2])];
+  keepBottom(n,()=>{
+    n.tri=r.tri;
+    n.size=[rd(r.size[0]*f)*sg(cur[0]), rd(th)*sg(cur[1]), rd(h)*sg(cur[2])];
+  });
   n.txt={...opt};
   n.gen=(n.gen||0)+1;
   if(n.lost)delete n.lost;              // 暫存塞不下被換成佔位方塊的，這下補回來了
@@ -4947,7 +5115,7 @@ function* stlG(my,list){
 }
 document.getElementById('btnStl').onclick=()=>runExport('STL',stlG,blob=>{
   if(!blob){alert(NO_SOLID);return;}
-  download('model.stl',blob);
+  download(fileBase()+'.stl',blob);
 });
 
 /* ---- 匯出 OBJ：保留物件分組，跨軟體用 ---- */
@@ -4981,7 +5149,7 @@ function* objG(my,list){
 }
 document.getElementById('btnObj').onclick=()=>runExport('OBJ',objG,blob=>{
   if(!blob){alert(NO_SOLID);return;}
-  download('model.obj',blob);
+  download(fileBase()+'.obj',blob);
 });
 
 /* ---- 匯出 SVG（雷射切割）----
@@ -5154,7 +5322,7 @@ document.getElementById('btnSvg').onclick=()=>runExport('SVG',svgG,r=>{
           '（想拿到不同高度的輪廓，就把模型移到不同高度各匯出一次。）');
     return;
   }
-  download('model.svg',r.blob);
+  download(fileBase()+'.svg',r.blob);
 });
 
 /* ---- 元件選單：真的用 3D 畫出來 ----
@@ -5281,7 +5449,7 @@ resize();updateCam();
   if(!await autoload()){
     const b=makeShape('box');b.size=[40,24,30];b.pos=[0,12,0];
     const c=makeShape('cylinder');c.size=[14,40,14];c.pos=[0,12,0];c.role='hole';
-    roots=[b,c];selected=[];
+    roots=[b,c];selected=[];sample=true;
   }
   rebuild();
 })();
