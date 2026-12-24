@@ -3849,7 +3849,7 @@ function updateGauge(tris,ms){
   note.style.display=msg?'block':'none';
 }
 
-/* ---- 插入元件：把另一個存檔整棵樹當成一個組合放進來 ---- */
+/* ---- 插入元件：把另一個存檔裡的東西原封不動放進來 ---- */
 function renumber(n){
   n.id=uid++;
   if(n.children)n.children.forEach(renumber);
@@ -3865,17 +3865,20 @@ document.getElementById('filePlace').onchange=e=>{
       pushUndo();
       const kids=migrate(JSON.parse(JSON.stringify(d.roots)));
       kids.forEach(renumber);
-      // 包成一層組合，之後可以整個搬動，也可以拆開繼續改
-      const g={id:uid++,kind:'group',role:'solid',
-               pos:[0,0,0],rot:[0,0,0],size:[1,1,1],
-               name:f.name.replace(/\.(json|csg)$/i,''),
-               children:kids};
+      /* 好幾個東西就包成「群組」（不是合體）：只綁在一起方便搬，顏色、零件、
+         孔洞都跟存檔時一樣，要不要挖下去由使用者自己決定。
+         只有一個東西就直接放進來，不要包——群組不能縮放旋轉，包了反而綁手。 */
+      const name=f.name.replace(/\.(json|csg)$/i,'');
+      let g;
+      if(kids.length===1){g=kids[0];if(!g.name)g.name=name;}
+      else g={id:uid++,kind:'group',role:'solid',set:true,
+              pos:[0,0,0],rot:[0,0,0],size:[1,1,1],name,children:kids};
       /* 放到目前所有東西的右邊，避免疊在一起。範圍從「樹」算，不要從畫面上的
          mesh 量：重算是分段跑的，這時候新的東西還沒有 mesh，量不到，
          以前就是這樣才一直疊在原地。 */
       const b=boxOfNodes([g]), old=boxOfNodes(roots);
       if(!b.isEmpty()&&!old.isEmpty()&&old.max.x>b.min.x)
-        g.pos[0]=Math.round(old.max.x-b.min.x+10);
+        g.pos[0]+=Math.round(old.max.x-b.min.x+10);
       roots.push(g);selected=[g.id];rebuild();
     }catch(err){alert('這個檔案讀不進來：'+err.message);}
   };
